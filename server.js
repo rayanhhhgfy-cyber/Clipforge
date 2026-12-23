@@ -104,7 +104,10 @@ function runInfoOnce(id, clients) {
         if (err) return reject(new Error(cleanErr(stderr || err.message)));
         try {
           const d = JSON.parse(stdout);
-          resolve({ id, title: d.title || id, duration: Math.round(d.duration || 0), uploader: d.uploader || '' });
+          const fmts = (d.formats || []).filter(f => f.height && String(f.vcodec||'').startsWith('avc1'));
+          const est = {};
+          for (const f of fmts) { const sz = f.filesize || f.filesize_approx || 0; if (sz) est[f.height] = Math.max(est[f.height]||0, sz); }
+          resolve({ id, title: d.title || id, duration: Math.round(d.duration || 0), uploader: d.uploader || '', est });
         } catch { reject(new Error('Could not read video info')); }
       });
   });
@@ -138,7 +141,16 @@ async function handleDownload(req, res, rawUrl) {
   catch (e) { return json(res, 502, { error: e.message }); }
   if (info.duration > MAX_DURATION) return json(res, 413, { error: 'Video is over 2 hours.' });
 
-  const height = 1080; // best H.264 up to 1080p; 500MB cap still enforced
+  // Best H.264 up to 1080p that fits the 500MB cap (38min at 1080p >500MB,
+  // so long videos step down to 720p instead of failing outright).
+  let height = 1080;
+  if (info.est) {
+    for (const h of [1080, 720, 480]) {
+      const sz = Math.max(...Object.entries(info.est).filter(([fh]) => +fh <= h).map(([,v]) => v), 0);
+      if (!sz || sz < 460 * 1024 * 1024) { height = h; break; }
+      height = 480;
+    }
+  } else if (info.duration > 1200) height = 720;
   const url = `https://www.youtube.com/watch?v=${id}`;
   active++;
   let dir = null;
@@ -209,7 +221,7 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/api/info' && req.method === 'GET') {
       const id = extractId(u.searchParams.get('url'));
       if (!id) return json(res, 400, { error: 'Not a valid YouTube video URL' });
-      try { return json(res, 200, await runInfo(id)); }
+      try { const { est, ...pub } = await runInfo(id); return json(res, 200, pub); }
       catch (e) { return json(res, 502, { error: e.message }); }
     }
     if (u.pathname === '/api/download' && req.method === 'GET') {
