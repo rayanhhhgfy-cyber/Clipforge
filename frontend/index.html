@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ClipForge AI — صانع مقاطع فيديو ذكي ومجاني</title>
+<meta name="description" content="ClipForge AI — حوّل فيديوهات يوتيوب الطويلة إلى مقاطع رائجة مع ترجمة كلمة-بكلمة. مجاني بالكامل، يعمل في متصفحك، دون تسجيل أو مفاتيح API.">
+<meta name="theme-color" content="#070714">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='.5' stop-color='%23ec4899'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M26 20l20 12-20 12z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css?v=4">
+</head>
+<body>
+<div class="bg-orbs" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span></div>
+
+<header class="topbar">
+  <div class="container topbar-in">
+    <a class="brand" href="#top" aria-label="ClipForge AI">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="#fff"/></svg>
+      </span>
+      <span class="brand-txt">
+        <strong>ClipForge <em>AI</em></strong>
+        <small data-i18n="brandTag">صانع مقاطع ذكي — مجاني بالكامل</small>
+      </span>
+    </a>
+    <div class="topbar-side">
+      <span class="badge-free">100% FREE</span>
+      <div class="lang-switch" role="group" aria-label="Language / اللغة">
+        <button type="button" data-lang-btn="ar" class="is-active">عربي</button>
+        <button type="button" data-lang-btn="en">EN</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="top" class="container">
+  <!-- HERO -->
+  <section class="hero reveal">
+    <p class="hero-badge"><span class="pulse-dot"></span><span data-i18n="heroBadge">مجاني ١٠٠٪ • بدون تسجيل • بدون مفتاح API</span></p>
+    <h1>
+      <span data-i18n="heroTitleA">حوّل فيديوهاتك الطويلة إلى</span>
+      <span class="grad-text" data-i18n="heroTitleAccent">مقاطع رائجة</span>
+      <span data-i18n="heroTitleB">في دقائق</span>
+    </h1>
+    <p class="hero-sub" data-i18n="heroSub">الصق رابط يوتيوب أو ارفع ملف فيديو، ودع الذكاء الاصطناعي يجد أفضل اللحظات، يقصّها، ويضيف ترجمة كلمة-بكلمة بأسلوب تيك توك — كل ذلك داخل متصفحك، دون أي خادم ودون أن تغادر ملفاتك جهازك.</p>
+    <div class="hero-stats">
+      <div class="hstat"><strong data-i18n="statFree">مجاني للأبد</strong><small data-i18n="statFreeSub">نماذج مفتوحة المصدر</small></div>
+      <div class="hstat"><strong data-i18n="statPrivate">خصوصية تامة</strong><small data-i18n="statPrivateSub">المعالجة في متصفحك فقط</small></div>
+      <div class="hstat"><strong data-i18n="statLang">عربي + English</strong><small data-i18n="statLangSub">كشف تلقائي للغة</small></div>
+    </div>
+  </section>
+
+  <!-- STUDIO -->
+  <section class="studio reveal" id="studio">
+    <ol class="steps" aria-label="Steps">
+      <li class="step is-on" data-step="1"><span class="step-n">1</span><span data-i18n="step1">المصدر</span></li>
+      <li class="step" data-step="2"><span class="step-n">2</span><span data-i18n="step2">الإعدادات</span></li>
+      <li class="step" data-step="3"><span class="step-n">3</span><span data-i18n="step3">المعالجة</span></li>
+      <li class="step" data-step="4"><span class="step-n">4</span><span data-i18n="step4">المقاطع</span></li>
+    </ol>
+
+    <!-- SOURCE -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab is-active" data-source-tab="upload" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <span data-i18n="tabUpload">رفع ملف فيديو</span>
+      </button>
+      <button type="button" class="tab" data-source-tab="youtube" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10.2 9.8v4.4L14 12l-3.8-2.2Z" fill="currentColor" stroke="none"/></svg>
+        <span data-i18n="tabYoutube">رابط يوتيوب</span>
+      </button>
+    </div>
+
+    <!-- UPLOAD PANEL -->
+    <div class="source-panel" id="panelUpload">
+      <div class="dropzone" id="dropZone" tabindex="0" role="button" aria-label="Upload video">
+        <input type="file" id="fileInput" accept="video/*,.mkv,.mov,.webm" hidden>
+        <div class="dz-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 1 1 .6-8.96A5.5 5.5 0 0 1 18.3 11 3.75 3.75 0 0 1 17.5 18H7Z"/><path d="M12 12v7m0-7-2.2 2.2M12 12l2.2 2.2"/></svg>
+        </div>
+        <p class="dz-title" data-i18n="dropTitle">اسحب ملف الفيديو وأفلته هنا</p>
+        <p class="dz-sub" data-i18n="dropSub">أو انقر للاختيار من جهازك</p>
+        <span class="btn btn-ghost" id="browseBtn"><span data-i18n="browseBtn">اختر ملفاً</span></span>
+        <p class="dz-hint" data-i18n="dropHint">MP4 · MOV · WebM — يُفضّل أقل من ٥٠٠MB وفيديو أقل من ٦٠ دقيقة لأفضل أداء في المتصفح</p>
+      </div>
+
+      <div class="file-info" id="fileInfo" hidden>
+        <video id="sourcePreview" controls playsinline preload="metadata"></video>
+        <div class="file-meta">
+          <p class="file-name" id="fileName">—</p>
+          <p class="file-dims" id="fileMetaText">—</p>
+          <p class="file-warn" id="fileWarn" hidden></p>
+          <div class="file-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="changeFileBtn"><span data-i18n="changeFile">فيديو آخر</span></button>
+            <button type="button" class="btn btn-danger-ghost btn-sm" id="removeFileBtn"><span data-i18n="removeFile">إزالة</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- YOUTUBE PANEL -->
+    <div class="source-panel" id="panelYoutube" hidden>
+      <label class="fld-label" for="ytUrl" data-i18n="ytLabel">رابط فيديو يوتيوب</label>
+      <div class="url-row">
+        <input type="url" id="ytUrl" dir="ltr" inputmode="url" data-i18n-ph="ytPh" placeholder="https://www.youtube.com/watch?v=…">
+        <button type="button" class="btn btn-primary" id="ytFetchBtn"><span data-i18n="ytFetch">استيراد الفيديو</span></button>
+      </div>
+
+      <div class="yt-info" id="ytInfo" hidden>
+        <img id="ytThumb" alt="" referrerpolicy="no-referrer">
+        <div class="yt-meta">
+          <p class="yt-title" id="ytTitle">—</p>
+          <p class="yt-author" id="ytAuthor" dir="auto">—</p>
+        </div>
+      </div>
+
+      <div class="mini-progress" id="ytProgressWrap" hidden>
+        <div class="bar"><i id="ytBar"></i></div>
+        <span id="ytPct">0%</span>
+        <span class="yt-status" id="ytStatus"></span>
+      </div>
+
+      <div class="notice notice-amber">
+        <h4 data-i18n="ytWhyTitle">كيف يعمل الاستيراد؟</h4>
+        <p data-i18n="ytWhyBody">الصق الرابط واضغط استيراد: يُنزَّل الفيديو إلى متصفحك عبر مرآة Invidious عامة مجانية (حتى 720p)، ثم تتم كل المعالجة على جهازك. المرايا العامة قد تبطأ أو تتوقف أحياناً — عندها ارفع الملف بنفسك أو استخدم أمر yt-dlp بالأسفل. استخدم فقط الفيديوهات التي تملك حقوقها.</p>
+        <p class="notice-steps-title" data-i18n="ytStepsTitle">الخطوات:</p>
+        <ol class="notice-steps">
+          <li data-i18n="ytStep1">١) ثبّت yt-dlp (مجاني) على جهازك.</li>
+          <li data-i18n="ytStep2">٢) شغّل الأمر التالي لتنزيل نسخة MP4 (للفيديوهات التي تملك حقوقها أو لديك إذن باستخدامها).</li>
+          <li data-i18n="ytStep3">٣) عد هنا وارفع الملف — وسيقوم التطبيق بكل الباقي.</li>
+        </ol>
+        <div class="cmd-row">
+          <code id="ytCmd" dir="ltr">yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]" "URL"</code>
+          <button type="button" class="btn btn-ghost btn-sm" id="ytCopyBtn"><span data-i18n="copyCmd">نسخ الأمر</span></button>
+        </div>
+      </div>
+
+      <label class="fld-label" for="directUrl" data-i18n="directLabel">أو رابط ملف MP4 مباشر (يعمل فقط إذا سمح الخادم المضيف بالوصول من المتصفح)</label>
+      <div class="url-row">
+        <input type="url" id="directUrl" dir="ltr" inputmode="url" data-i18n-ph="directPh" placeholder="https://example.com/video.mp4">
+        <button type="button" class="btn btn-ghost" id="directFetchBtn"><span data-i18n="directFetch">تنزيل الرابط</span></button>
+      </div>
+      <div class="mini-progress" id="directProgressWrap" hidden>
+        <div class="bar"><i id="directBar"></i></div>
+        <span id="directPct">0%</span>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="settings-head">
+      <h2 data-i18n="setTitle">إعدادات القصّ</h2>
+      <p data-i18n="setSub">كل شيء اختياري — الإعدادات الافتراضية مدروسة لتعطي نتائج ممتازة فوراً.</p>
+    </div>
+
+    <div class="settings-grid">
+      <div class="set-card">
+        <label class="fld-label" for="clipsCountRange">
+          <span data-i18n="clipsLabel">عدد المقاطع</span>
+          <span class="fld-hint" data-i18n="clipsHint">عدد المقاطع التي سيتم توليدها</span>
+        </label>
+        <div class="count-row">
+          <input type="range" id="clipsCountRange" min="1" max="20" value="5" step="1">
+          <input type="number" id="clipsCountNum" min="1" max="30" value="5" inputmode="numeric">
+        </div>
+        <p class="rec-line"><span id="recHintText" data-i18n="recHint">يُحسب من طول الفيديو بعد رفع الملف</span>
+          <button type="button" class="chip-btn" id="recClipsBtn"><span data-i18n="recBtn">استخدم المُقترح</span> <b id="recClipsVal"></b></button>
+        </p>
+      </div>
+
+      <div class="set-card">
+        <span class="fld-label"><span data-i18n="lenLabel">طول المقطع</span></span>
+        <div class="pill-row wrap" id="lenPills" role="radiogroup" aria-label="Clip length">
+          <button type="button" class="pill" data-len="15">15<span data-i18n="secShort">ث</span></button>
+          <button type="button" class="pill is-active" data-len="30">30<span data-i18n="secShort">ث</span></button>
+          <button type="button" class="pill" data-len="45">45<span data-i18n="secShort">ث</span></button>
+          <button type="button" class="pill" data-len="60">60<span data-i18n="secShort">ث</span></button>
+          <button type="button" class="pill" data-len="custom"><span data-i18n="lenCustom">مخصص</span></button>
+        </div>
+        <div class="custom-len" id="customLenWrap" hidden>
+          <label><span data-i18n="minLabel">الحد الأدنى (ثوانٍ)</span>
+            <span class="range-row"><input type="range" id="lenMin" min="5" max="120" value="20" step="5"><b id="lenMinVal">20</b></span>
+          </label>
+          <label><span data-i18n="maxLabel">الحد الأقصى (ثوانٍ)</span>
+            <span class="range-row"><input type="range" id="lenMax" min="10" max="240" value="45" step="5"><b id="lenMaxVal">45</b></span>
+          </label>
+        </div>
+        <p class="fld-hint" data-i18n="lenHint">تُقصّ المقاطع عند حدود الجُمل كلما أمكن — لذلك الطول تقريبي قليلاً.</p>
+      </div>
+
+      <div class="set-card">
+        <span class="fld-label"><span data-i18n="aspectLabel">نسبة العرض إلى الارتفاع</span></span>
+        <div class="choice-row" id="aspectGroup" role="radiogroup" aria-label="Aspect ratio">
+          <button type="button" class="choice-card is-active" data-value="9:16" role="radio" aria-checked="true">
+            <span class="ar-box ar-916" aria-hidden="true"></span>
+            <strong dir="ltr">9:16</strong><small data-i18n="aspect916">عمودي — تيك توك / ريلز / شورتس</small>
+          </button>
+          <button type="button" class="choice-card" data-value="1:1" role="radio" aria-checked="false">
+            <span class="ar-box ar-11" aria-hidden="true"></span>
+            <strong dir="ltr">1:1</strong><small data-i18n="aspect11">مربع — إنستغرام / فيسبوك</small>
+          </button>
+          <button type="button" class="choice-card" data-value="16:9" role="radio" aria-checked="false">
+            <span class="ar-box ar-169" aria-hidden="true"></span>
+            <strong dir="ltr">16:9</strong><small data-i18n="aspect169">أفقي — يوتيوب</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <span class="fld-label"><span data-i18n="modelLabel">نموذج التفريغ الصوتي (Whisper)</span></span>
+        <div class="choice-col" id="modelGroup" role="radiogroup" aria-label="Whisper model">
+          <button type="button" class="choice-row-card" data-value="tiny" role="radio" aria-checked="false">
+            <span><strong data-i18n="modelTiny">سريع</strong> <em dir="ltr">whisper-tiny</em></span>
+            <small data-i18n="modelTinyD">الأسرع · ~٤٠MB · ممتاز للإنجليزية، ضعيف للعربية</small>
+          </button>
+          <button type="button" class="choice-row-card is-active" data-value="base" role="radio" aria-checked="true">
+            <span><strong data-i18n="modelBase">متوازن</strong> <em dir="ltr">whisper-base</em></span>
+            <small data-i18n="modelBaseD">الافتراضي · ~١٤٠MB · توازن جيد سرعة/جودة</small>
+          </button>
+          <button type="button" class="choice-row-card" data-value="small" role="radio" aria-checked="false">
+            <span><strong data-i18n="modelSmall">الأدق</strong> <em dir="ltr">whisper-small</em></span>
+            <small data-i18n="modelSmallD">الأبطأ · ~٥٠٠MB · الأفضل للعربية</small>
+          </button>
+        </div>
+        <label class="fld-label lang-sel" for="sttLang"><span data-i18n="sttLangLabel">لغة الكلام في الفيديو</span></label>
+        <select id="sttLang">
+          <option value="auto" data-i18n="langAuto">تلقائي (كشف Whisper)</option>
+          <option value="ar" data-i18n="langAr">العربية</option>
+          <option value="en" data-i18n="langEn">English</option>
+        </select>
+      </div>
+
+      <div class="set-card">
+        <div class="switch-row-head">
+          <span class="fld-label inline"><span data-i18n="capTitle">الترجمة الكلمة-بكلمة</span></span>
+          <label class="switch">
+            <input type="checkbox" id="capEnabled" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="fld-hint" data-i18n="capEnable">تفعيل الترجمة المحروقة في الفيديو</p>
+        <div class="cap-controls" id="capPanel">
+          <div class="cap-grid">
+            <label class="color-cell">
+              <span data-i18n="capTextColor">لون النص</span>
+              <span class="color-row"><input type="color" id="capTextColor" value="#ffffff"><code id="capTextColorVal" dir="ltr">#FFFFFF</code></span>
+            </label>
+            <label class="color-cell">
+              <span data-i18n="capHighlightColor">لون تمييز الكلمة المنطوقة</span>
+              <span class="color-row"><input type="color" id="capHighlightColor" value="#facc15"><code id="capHighlightColorVal" dir="ltr">#FACC15</code></span>
+            </label>
+          </div>
+          <label class="check-row">
+            <input type="checkbox" id="capBox" checked>
+            <span data-i18n="capBox">خلفية ملوّنة خلف النص (أسلوب تيك توك)</span>
+          </label>
+          <div class="cap-sliders">
+            <label><span><span data-i18n="capFontSize">حجم الخط</span> <b><span id="capFontSizeVal">100</span>%</b></span>
+              <input type="range" id="capFontSize" min="70" max="140" value="100" step="5">
+            </label>
+            <label><span><span data-i18n="capWords">كلمات في كل سطر</span> <b id="capWordsVal">3</b></span>
+              <input type="range" id="capWords" min="2" max="5" value="3" step="1">
+            </label>
+          </div>
+          <span class="fld-label"><span data-i18n="capPosition">موضع الترجمة</span></span>
+          <div class="pill-row" id="capPosPills" role="radiogroup" aria-label="Caption position">
+            <button type="button" class="pill is-active" data-pos="bottom"><span data-i18n="posBottom">أسفل</span></button>
+            <button type="button" class="pill" data-pos="center"><span data-i18n="posCenter">وسط</span></button>
+            <button type="button" class="pill" data-pos="top"><span data-i18n="posTop">أعلى</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <div class="switch-row-head">
+          <span class="fld-label inline"><span data-i18n="faceLabel">قصّ ذكي: تتبّع وجه المتحدث</span></span>
+          <label class="switch">
+            <input type="checkbox" id="faceEnabled" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <p class="fld-hint" data-i18n="faceDesc">يكتشف الوجه ويُبقيه في المنتصف داخل المقطع العمودي. غياب الوجه = قصّ من المنتصف تلقائياً.</p>
+        <label class="fld-label" for="optTitle"><span data-i18n="optTitleLabel">عنوان يظهر أعلى المقطع (اختياري)</span></label>
+        <input type="text" id="optTitle" data-i18n-ph="optTitlePh" placeholder="مثال: أهم ٣ نصائح ستربحك المال" maxlength="90">
+        <label class="fld-label" for="optTags"><span data-i18n="optTagsLabel">هاشتاغات — تُحفظ في اسم الملف (اختياري)</span></label>
+        <input type="text" id="optTags" data-i18n-ph="optTagsPh" placeholder="#ريادة #محتوى_عربي" maxlength="120">
+      </div>
+    </div>
+
+    <div class="notice notice-blue">
+      <h4 data-i18n="limitsTitle">حدود صريحة — بلا مفاجآت</h4>
+      <ul class="limits-list">
+        <li data-i18n="limit1">المعالجة في متصفحك بالكامل: جهاز قوي + اتصال لتنزيل النماذج مرة واحدة (تُخزّن في المتصفح بعدها).</li>
+        <li data-i18n="limit2">أفضل تجربة على Chrome / Edge. فيديوهات أطول من ساعة أو أكبر من ٥٠٠MB قد تستهلك ذاكرة كبيرة وقد يتوقف المتصفح — قصّر الفيديو أولاً إن لزم.</li>
+        <li data-i18n="limit3">استيراد يوتيوب يعتمد على مرايا Invidious العامة المجانية: قد يبطأ أو يفشل أحياناً، وعندها الرفع المباشر هو البديل المضمون. الحد الأقصى ساعتان وحتى 720p.</li>
+        <li data-i18n="limit4">جودة التفريغ تعتمد على وضوح الصوت. للنطق العربي اختر نموذج «الأدق».</li>
+      </ul>
+    </div>
+
+    <div class="cta-row">
+      <button type="button" class="btn btn-cta" id="startBtn">
+        <span class="cta-scissors" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.3 7.8 20 19M8.3 16.2 20 5"/></svg>
+        </span>
+        <span id="startBtnText" data-i18n="startBtn">ابحث عن أفضل اللحظات واصنع المقاطع</span>
+        <span class="spinner" id="startSpinner" hidden aria-hidden="true"></span>
+      </button>
+      <p class="cta-note" data-i18n="startNote">🔒 ملفاتك لا تغادر جهازك أبداً — لا خادم، لا رفع، لا تتبّع.</p>
+    </div>
+
+    <!-- PROGRESS -->
+    <section class="progress-panel" id="progressPanel" hidden aria-live="polite">
+      <div class="overall-row">
+        <div class="bar bar-lg"><i id="overallBar"></i></div>
+        <b id="overallPct">0%</b>
+      </div>
+      <div class="stages">
+        <div class="stage" data-stage="audio">
+          <span class="stage-ic" aria-hidden="true"></span>
+          <span class="stage-name" data-i18n="stageAudio">استخراج الصوت</span>
+          <span class="stage-bar"><i></i></span>
+          <span class="stage-detail"></span>
+        </div>
+        <div class="stage" data-stage="transcribe">
+          <span class="stage-ic" aria-hidden="true"></span>
+          <span class="stage-name" data-i18n="stageTranscribe">التفريغ الصوتي (Whisper)</span>
+          <span class="stage-bar"><i></i></span>
+          <span class="stage-detail"></span>
+        </div>
+        <div class="stage" data-stage="scoring">
+          <span class="stage-ic" aria-hidden="true"></span>
+          <span class="stage-name" data-i18n="stageScoring">إيجاد أفضل اللحظات</span>
+          <span class="stage-bar"><i></i></span>
+          <span class="stage-detail"></span>
+        </div>
+        <div class="stage" data-stage="face">
+          <span class="stage-ic" aria-hidden="true"></span>
+          <span class="stage-name" data-i18n="stageFace">تتبّع الوجه والقصّ الذكي</span>
+          <span class="stage-bar"><i></i></span>
+          <span class="stage-detail"></span>
+        </div>
+        <div class="stage" data-stage="render">
+          <span class="stage-ic" aria-hidden="true"></span>
+          <span class="stage-name" data-i18n="stageRender">تصيير المقاطع + الترجمة</span>
+          <span class="stage-bar"><i></i></span>
+          <span class="stage-detail"></span>
+        </div>
+      </div>
+      <div class="log-head">
+        <h3 data-i18n="logTitle">سجل المعالجة المباشر</h3>
+        <button type="button" class="icon-btn" id="clearLogBtn" aria-label="Clear log">✕</button>
+      </div>
+      <ol class="log-box" id="logList"></ol>
+    </section>
+
+    <div class="error-box" id="errorBox" hidden role="alert">
+      <p id="errorText"></p>
+      <button type="button" class="icon-btn" id="errorCloseBtn" aria-label="Dismiss">✕</button>
+    </div>
+
+    <!-- RESULTS -->
+    <section class="results" id="resultsSection" hidden>
+      <div class="results-head">
+        <div>
+          <h2 data-i18n="resultsTitle">مقاطعك جاهزة</h2>
+          <p id="resultsSummary"></p>
+          <p class="results-sub" data-i18n="resultsSub">شاهد، حمّل MP4 — وانشره أينما تريد. أنت من يتحكم بكل شيء.</p>
+        </div>
+        <div class="results-actions">
+          <button type="button" class="btn btn-ghost" id="downloadAllBtn"><span data-i18n="downloadAll">تنزيل الكل</span></button>
+          <button type="button" class="btn btn-primary" id="newVideoBtn"><span data-i18n="newVideo">البدء بفيديو آخر</span></button>
+        </div>
+      </div>
+      <div class="clips-grid" id="clipsGrid"></div>
+    </section>
+  </section>
+
+  <!-- HOW -->
+  <section class="how reveal">
+    <h2 data-i18n="howTitle">كيف يعمل؟</h2>
+    <div class="how-grid">
+      <article class="how-card">
+        <span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+        <h3 data-i18n="how1T">١ · التفريغ</h3>
+        <p data-i18n="how1B">يُستخرج الصوت محلياً ثم يُفرَّغ بنموذج Whisper مفتوح المصدر يعمل داخل المتصفح (WebAssembly) مع طوابع زمنية لكل كلمة، عربياً كان أم إنجليزياً.</p>
+      </article>
+      <article class="how-card">
+        <span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h13"/><circle cx="19" cy="12" r="2.2"/><path d="m18.2 11 1 1 1.6-1.8"/></svg></span>
+        <h3 data-i18n="how2T">٢ · الاختيار الذكي</h3>
+        <p data-i18n="how2B">تُقيَّم كل لحظة بناءً على طاقة الكلام، كثافة الكلمات الجذّابة، اكتمال الجُمل، وعلامات الانفعال والضحك — ثم تُختار الأفضل دون تداخل.</p>
+      </article>
+      <article class="how-card">
+        <span class="how-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M8.3 7.8 20 19M8.3 16.2 20 5"/></svg></span>
+        <h3 data-i18n="how3T">٣ · القصّ والترجمة</h3>
+        <p data-i18n="how3B">يقصّ ffmpeg.wasm المقاطع، يتبّع الوجه للقصّ العمودي، ويحرق ترجمة كلمة-بكلمة يُميَّز فيها المنطوق لحظياً — جاهزة للتحميل فوراً.</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-in">
+    <p><span data-i18n="footerMade">صُنع بواسطة</span> <strong>Rayyan Aljamal</strong>
+      <span class="dot-sep">•</span>
+      <a href="mailto:rayanaljamal550@gmail.com"><span data-i18n="footerContact">تواصل معنا</span>: <span dir="ltr">rayanaljamal550@gmail.com</span></a>
+    </p>
+    <p class="footer-note" data-i18n="footerNote">مجاني ١٠٠٪ · مفتوح المصدر · يعمل في متصفحك · استخدمه فقط مع الفيديوهات التي تملك حقوقها</p>
+    <p class="footer-tech" dir="ltr">Whisper · transformers.js · ffmpeg.wasm · MediaPipe — zero server, zero API keys</p>
+  </div>
+</footer>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<noscript><p style="text-align:center;padding:2rem">ClipForge AI يحتاج إلى JavaScript للعمل في متصفحك. · ClipForge AI needs JavaScript to run in your browser.</p></noscript>
+
+<script>
+/* Instant tab binding (non-module): the Upload/YouTube tabs must respond the
+   moment the page paints, even if the main module is still loading or a
+   cached submodule fails. app.js re-binds the same idempotent switch. */
+(function () {
+  function switchTab(which) {
+    document.querySelectorAll('[data-source-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-source-tab') === which;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    var up = document.getElementById('panelUpload');
+    var yt = document.getElementById('panelYoutube');
+    if (up) up.hidden = which !== 'upload';
+    if (yt) yt.hidden = which !== 'youtube';
+  }
+  document.querySelectorAll('[data-source-tab]').forEach(function (b) {
+    b.addEventListener('click', function () { switchTab(b.getAttribute('data-source-tab')); });
+  });
+})();
+</script>
+<script type="module" src="js/app.js?v=4"></script>
+</body>
+</html>
