@@ -121,7 +121,8 @@ async function handleDownload(req, res, rawUrl) {
     '--max-filesize', '500M',
     '--concurrent-fragments', '4',
     '--retries', '3', '--fragment-retries', '3',
-    '-f', `bv*[height<=${height}][ext=mp4]+ba[ext=m4a]/bv*[height<=${height}]+ba/b[height<=${height}][ext=mp4]/b[height<=${height}]/b`,
+    // Force H.264 (avc1): AV1/VP9-in-MP4 cannot be decoded by ffmpeg.wasm/Safari.
+    '-f', `bv*[height<=${height}][vcodec^=avc1]+ba[ext=m4a]/b[height<=${height}][vcodec^=avc1]/bv*[height<=${height}][ext=mp4][vcodec!*=av01]+ba[ext=m4a]`,
     '--merge-output-format', 'mp4',
     '-o', outTpl, url];
 

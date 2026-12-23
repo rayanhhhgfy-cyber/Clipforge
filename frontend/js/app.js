@@ -228,8 +228,15 @@ function computePlan(meta, aspect, face) {
   cropH = Math.max(2, evenDown(cropH));
 
   const scale = Math.min(1, capW / cropW, capH / cropH);
-  const outW = Math.max(2, evenDown(cropW * scale));
-  const outH = Math.max(2, evenDown(cropH * scale));
+  let outW = Math.max(2, evenDown(cropW * scale));
+  let outH = Math.max(2, evenDown(cropH * scale));
+  // Upscale tiny sources (e.g. 320x240 -> 134px-wide vertical crop breaks
+  // libx264 in ffmpeg.wasm and looks terrible on TikTok anyway).
+  if (outW < 540) {
+    const f = Math.min(540 / outW, capH / outH, 4);
+    outW = Math.max(2, evenDown(outW * f));
+    outH = Math.max(2, evenDown(outH * f));
+  }
 
   const cx = face?.cx ?? 0.5;
   const cy = face?.cy ?? 0.5;
