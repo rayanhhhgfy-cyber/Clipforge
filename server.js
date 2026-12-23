@@ -143,9 +143,9 @@ async function handleDownload(req, res, rawUrl) {
 
   // Best H.264 up to 1080p that fits the 500MB cap (38min at 1080p >500MB,
   // so long videos step down to 720p instead of failing outright).
-  let height = 1080;
+  let height = info.duration > 1200 ? 720 : 1080;
   if (info.est) {
-    for (const h of [1080, 720, 480]) {
+    for (const h of (info.duration > 1200 ? [720, 480] : [1080, 720, 480])) {
       const sz = Math.max(...Object.entries(info.est).filter(([fh]) => +fh <= h).map(([,v]) => v), 0);
       if (!sz || sz < 460 * 1024 * 1024) { height = h; break; }
       height = 480;
