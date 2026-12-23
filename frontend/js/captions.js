@@ -53,7 +53,7 @@ export function buildASS(words, opts = {}) {
   const alignment = ALIGN[opts.position] ?? 2;
   const box = !!opts.box;
   const marginLR = Math.round(width * 0.055);
-  const marginV = Math.round(height * (opts.position === 'top' ? 0.06 : 0.075));
+  const marginV = Math.round(height * (opts.position === 'top' ? 0.06 : opts.position === 'center' ? 0 : 0.15)); // above TikTok/Reels UI chrome
 
   const lines = [
     '[Script Info]',
@@ -61,13 +61,15 @@ export function buildASS(words, opts = {}) {
     `PlayResX: ${width}`,
     `PlayResY: ${height}`,
     'YCbCr Matrix: TV.601',
+    'WrapStyle: 2',
+    'ScaledBorderAndShadow: yes',
     '',
     '[V4+ Styles]',
     'Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding',
     //            Name       Font          Size  Primary       Secondary     Outline       Back        B  I U S  SX SY Sp Ang BS OL SH Al  ML        MR        MV Enc
     // Font: "DejaVu Sans" — the app bundles DejaVuSans-Bold.ttf into the
     // ffmpeg.wasm FS (Latin + Arabic coverage); libass picks it via fontsdir.
-    `Style: Default,DejaVu Sans,${fontSize},${textColor},${highlightColor},${outlineColor},${backColor},-1,0,0,0,100,100,0,0,${box ? 3 : 1},${box ? 3 : 2},${box ? 0 : 1},${alignment},${marginLR},${marginLR},${marginV},1`,
+    `Style: Default,DejaVu Sans,${fontSize},${textColor},${highlightColor},${outlineColor},${backColor},-1,0,0,0,100,100,0,0,${box ? 3 : 1},${Math.max(3, Math.round(fontSize * 0.085))},${box ? 0 : 2},${alignment},${marginLR},${marginLR},${marginV},1`,
     `Style: Title,DejaVu Sans,${Math.round(fontSize * 0.62)},${hexToAss('#ffffff')},${highlightColor},${outlineColor},${backColor},-1,0,0,0,100,100,0,0,${box ? 3 : 1},2,1,8,${marginLR},${marginLR},${Math.round(height * 0.045)},1`,
     '',
     '[Events]',
@@ -109,16 +111,22 @@ export function buildASS(words, opts = {}) {
       const myIdx = globalIdx++;
       const localStart = Math.max(0, w.start - clipStart);
       const nextWord = clean[myIdx + 1];
-      // Hold the highlight ~0.18s after the word ends (karaoke feel),
-      // but never past the next word's start (avoids double-rendered lines).
-      let localEnd = (w.end - clipStart) + 0.18;
-      if (nextWord) localEnd = Math.min(localEnd, Math.max(w.end - clipStart, nextWord.start - clipStart));
+      // Hold the line continuously until the next word starts so captions
+      // never flicker out during short pauses (the v4 'broken' look).
+      // Long pauses (>1.2s) let the line clear 0.5s after the word ends.
+      let localEnd = (w.end - clipStart) + 0.5;
+      if (nextWord) {
+        const gap = nextWord.start - w.end;
+        localEnd = gap <= 1.2 ? (nextWord.start - clipStart) : (w.end - clipStart) + 0.5;
+      }
       if (localEnd <= localStart) localEnd = localStart + 0.08;
 
       // Only show this line while one of its words is active.
       // Extend visibility slightly before the first word of the line.
       const lineStart = localStart;
-      const text = group.map((gw, idx) => {
+      const lineChars = group.reduce((n, gw) => n + String(gw.word).length + 1, 0);
+      const fitFs = lineChars > 20 ? Math.max(20, Math.floor(fontSize * 20 / lineChars)) : fontSize;
+      const text = (fitFs < fontSize ? `{\\fs${fitFs}}` : '') + group.map((gw, idx) => {
         const ew = escapeAssText(gw.word);
         return idx === gi
           ? `${activeOpen}${ew}${primaryClose}`

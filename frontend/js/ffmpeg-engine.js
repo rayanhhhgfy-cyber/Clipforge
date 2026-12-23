@@ -147,7 +147,7 @@ export async function renderClip({
       await ffmpeg.writeFile('captions.ass', assText);
     }
     const crop = `crop=${plan.cropW}:${plan.cropH}:${plan.cropX}:${plan.cropY}`;
-    const vfParts = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos`, 'setsar=1'];
+    const vfParts = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos+accurate_rnd`, 'unsharp=5:5:0.4:5:5:0.0', 'setsar=1'];
     if (hasSubs) vfParts.push('subtitles=captions.ass:fontsdir=/');
     const vf = vfParts.join(',');
 
@@ -156,10 +156,11 @@ export async function renderClip({
       '-i', inputName,
       '-t', String(clip.duration.toFixed(3)),
       '-vf', vf,
-      '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-profile:v', 'high', '-level', '4.1', '-maxrate', '12M', '-bufsize', '24M',
       '-threads', '4',
       '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac', '-b:a', '128k', '-ac', '2',
+      '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000',
+      '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-ar', '48000',
       '-movflags', '+faststart',
       '-y', outputName,
     ];
@@ -170,7 +171,7 @@ export async function renderClip({
       // property on the returned blob wrapper (we throw a typed error instead
       // if even that fails).
       if (hasSubs) {
-        const vfNoSub = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos`, 'setsar=1'].join(',');
+        const vfNoSub = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos+accurate_rnd`, 'unsharp=5:5:0.4:5:5:0.0', 'setsar=1'].join(',');
         const args2 = args.slice();
         args2[args2.indexOf(vf)] = vfNoSub;
         code = await ffmpeg.exec(args2);
@@ -188,7 +189,7 @@ export async function renderClip({
       // Last resort: single-thread encode (MT core can die on small frames).
       const args3 = args.slice();
       args3[args3.indexOf('-threads') + 1] = '1';
-      if (hasSubs) args3[args3.indexOf(vf)] = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos`, 'setsar=1'].join(',');
+      if (hasSubs) args3[args3.indexOf(vf)] = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos+accurate_rnd`, 'unsharp=5:5:0.4:5:5:0.0', 'setsar=1'].join(',');
       code = await ffmpeg.exec(args3);
       if (code === 0) {
         const data = await ffmpeg.readFile(outputName);

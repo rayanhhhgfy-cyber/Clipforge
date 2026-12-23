@@ -5,14 +5,14 @@
  * No server, no uploads, no API keys. Every failure path surfaces an
  * honest message + log line instead of faking a result.
  */
-import { t, applyLang, getLang } from './i18n.js?v=4';
+import { t, applyLang, getLang } from './i18n.js?v=5';
 import {
   buildCandidates, selectClips, fallbackCandidate, recommendedCount,
-} from './scoring.js?v=4';
-import { buildASS } from './captions.js?v=4';
-import { extractAudio16k, transcribe } from './transcriber.js?v=4';
-import { trackFaces } from './face-tracker.js?v=4';
-import { loadFFmpeg, writeInput, removeInput, renderClip, muxAudioVideo } from './ffmpeg-engine.js?v=4';
+} from './scoring.js?v=5';
+import { buildASS } from './captions.js?v=5';
+import { extractAudio16k, transcribe } from './transcriber.js?v=5';
+import { trackFaces } from './face-tracker.js?v=5';
+import { loadFFmpeg, writeInput, removeInput, renderClip, muxAudioVideo } from './ffmpeg-engine.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -227,15 +227,18 @@ function computePlan(meta, aspect, face) {
   cropW = Math.max(2, evenDown(cropW));
   cropH = Math.max(2, evenDown(cropH));
 
-  const scale = Math.min(1, capW / cropW, capH / cropH);
-  let outW = Math.max(2, evenDown(cropW * scale));
-  let outH = Math.max(2, evenDown(cropH * scale));
-  // Upscale tiny sources (e.g. 320x240 -> 134px-wide vertical crop breaks
-  // libx264 in ffmpeg.wasm and looks terrible on TikTok anyway).
-  if (outW < 540) {
-    const f = Math.min(540 / outW, capH / outH, 4);
-    outW = Math.max(2, evenDown(outW * f));
-    outH = Math.max(2, evenDown(outH * f));
+  // Standard output sizes: 1080x1920 (9:16) whenever the crop carries
+  // >=1080px of height (any 1080p source), 720x1280 minimum for HD-ish
+  // crops. Lanczos upscale of a 607x1080 crop to 1080x1920 is what every
+  // clipping tool ships; rendering at native crop size looked blurry and
+  // platforms re-upscale it worse. Tiny sources floor at 540 wide.
+  let outW, outH;
+  if (cropH >= 1000 || cropW >= 1000) { outW = capW; outH = capH; }
+  else if (cropH >= 640) { outW = evenDown(capW * 2 / 3); outH = evenDown(capH * 2 / 3); }
+  else {
+    const f = Math.min(540 / cropW, capH / cropH, 4);
+    outW = Math.max(2, evenDown(cropW * Math.max(1, f)));
+    outH = Math.max(2, evenDown(cropH * Math.max(1, f)));
   }
 
   const cx = face?.cx ?? 0.5;
@@ -250,7 +253,7 @@ function computePlan(meta, aspect, face) {
 }
 
 function captionFontSize(plan, scale) {
-  const base = plan.outH * (plan.outW < plan.outH ? 0.046 : 0.062);
+  const base = plan.outH * (plan.outW < plan.outH ? 0.052 : 0.062);
   return Math.max(18, Math.round(base * (scale || 1)));
 }
 
@@ -481,14 +484,16 @@ async function downloadStream(url, totalSize, onBytes) {
 }
 
 
-/* ---- ClipForge import backend (Render, free tier) ----
+/* ---- ClipForge import backend (Railway, free tier) ----
  * Primary path: our own yt-dlp server. It sleeps when idle, so we poll
- * /health with an honest "waking" status before POSTing the download. */
+ * /health with an honest "waking" status before POSTing the download.
+ * The deployed Railway domain is set here once the service is live;
+ * ?backend=https://<name>.up.railway.app overrides it for testing. */
 const BACKEND_URL = (() => {
   const q = new URLSearchParams(location.search).get('backend');
-  if (q && /^https:\/\/[a-z0-9-]+\.onrender\.com$/.test(q)) return q;
+  if (q && /^https:\/\/[a-z0-9-]+\.(up\.railway\.app|onrender\.com)$/.test(q)) return q;
   if (q && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(q)) return q;
-  return 'https://clipforge-import.onrender.com';
+  return 'https://clipforge-import-production.up.railway.app';
 })();
 
 async function importViaBackend(id, setProg) {
@@ -582,7 +587,7 @@ async function importYouTube() {
   $('#ytInfo').hidden = false;
 
   try {
-    // Primary: our Render backend (guaranteed path). Fallback: mirrors.
+    // Primary: our Railway backend (guaranteed path). Fallback: mirrors.
     try {
       const { blob, title: serverTitle } = await importViaBackend(id, setProg);
       if (serverTitle) { title = serverTitle; $('#ytTitle').textContent = title; }

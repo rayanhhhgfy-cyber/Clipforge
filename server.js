@@ -1,6 +1,6 @@
 'use strict';
 /* ClipForge YouTube import backend.
- * POST /api/download {url}  -> streams merged MP4 (<=720p, <=480p if >20min)
+ * POST /api/download {url}  -> streams merged MP4 (best H.264 <=1080p)
  * GET  /api/download?url=   -> same
  * GET  /api/info?url=       -> {id,title,duration,uploader}
  * GET  /health              -> {ok:true}
@@ -138,7 +138,7 @@ async function handleDownload(req, res, rawUrl) {
   catch (e) { return json(res, 502, { error: e.message }); }
   if (info.duration > MAX_DURATION) return json(res, 413, { error: 'Video is over 2 hours.' });
 
-  const height = info.duration > 1200 ? 480 : 720;
+  const height = 1080; // best H.264 up to 1080p; 500MB cap still enforced
   const url = `https://www.youtube.com/watch?v=${id}`;
   active++;
   let dir = null;
@@ -153,6 +153,7 @@ async function handleDownload(req, res, rawUrl) {
         '--concurrent-fragments', '4',
         '--retries', '3', '--fragment-retries', '3',
         // Force H.264 (avc1): AV1/VP9-in-MP4 cannot be decoded by ffmpeg.wasm/Safari.
+        '-S', 'res,fps,vcodec:h264,acodec:aac',
         '-f', `bv*[height<=${height}][vcodec^=avc1]+ba[ext=m4a]/b[height<=${height}][vcodec^=avc1]/bv*[height<=${height}][ext=mp4][vcodec!*=av01]+ba[ext=m4a]/b[height<=${height}][ext=mp4]`,
         '--merge-output-format', 'mp4',
         '-o', outTpl, url];
