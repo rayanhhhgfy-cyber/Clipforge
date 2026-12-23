@@ -23,6 +23,7 @@ let FFmpegCtor = null;
 let toBlobURL = null;
 let loaded = false;
 let loadPromise = null;
+let lastLogs = [];
 
 async function loadModules() {
   if (!FFmpegCtor) {
@@ -37,7 +38,7 @@ async function loadModules() {
 
 async function tryLoad(mt, onLog) {
   const inst = new FFmpegCtor();
-  inst.on('log', ({ message }) => { if (message) onLog?.(String(message)); });
+  inst.on('log', ({ message }) => { if (message) { lastLogs.push(String(message)); if (lastLogs.length>40) lastLogs.shift(); onLog?.(String(message)); } });
   const base = mt ? CORE_MT : CORE_ST;
   const opts = {
     coreURL: await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript'),
@@ -78,7 +79,7 @@ export async function loadFFmpeg({ onLog } = {}) {
     const lowResource =
       (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 2) ||
       (typeof navigator !== 'undefined' && (navigator.hardwareConcurrency || 4) <= 2);
-    const useMT = isolated && !lowResource;
+    const useMT = false; // MT core Aborted() (OOM) after Whisper+face in real tests; ST is stable everywhere
     if (isolated && lowResource) {
       onLog?.('Low-memory/low-core device detected — using single-thread ffmpeg core for stability.');
     }
@@ -184,7 +185,19 @@ export async function renderClip({
           throw err;
         }
       }
-      throw new Error(`ffmpeg exited with code ${code}`);
+      // Last resort: single-thread encode (MT core can die on small frames).
+      const args3 = args.slice();
+      args3[args3.indexOf('-threads') + 1] = '1';
+      if (hasSubs) args3[args3.indexOf(vf)] = [crop, `scale=${plan.outW}:${plan.outH}:flags=lanczos`, 'setsar=1'].join(',');
+      code = await ffmpeg.exec(args3);
+      if (code === 0) {
+        const data = await ffmpeg.readFile(outputName);
+        const blob = new Blob([data], { type: 'video/mp4' });
+        try { await ffmpeg.deleteFile(outputName); } catch (_) {}
+        if (hasSubs) { const err = new Error('captions-filter-failed'); err.blob = blob; err.captionFailed = true; throw err; }
+        return blob;
+      }
+      throw new Error(`ffmpeg exited with code ${code}: ${lastLogs.slice(-14).join(' | ').slice(-900)}`);
     }
 
     const data = await ffmpeg.readFile(outputName);

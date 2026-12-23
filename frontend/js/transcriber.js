@@ -56,6 +56,13 @@ export async function extractAudio16k(videoBlob) {
   } finally {
     try { await ctx.close(); } catch (_) {}
   }
+  // Gain-normalize quiet audio: Whisper misses speech in low-volume AAC.
+  let peak = 0;
+  for (let i = 0; i < mono.length; i += 16) { const a = Math.abs(mono[i]); if (a > peak) peak = a; }
+  if (peak > 0.001 && peak < 0.85) {
+    const gain = Math.min(0.92 / peak, 12);
+    for (let i = 0; i < mono.length; i++) mono[i] = Math.max(-1, Math.min(1, mono[i] * gain));
+  }
   return { audio: mono, durationSec };
 }
 
