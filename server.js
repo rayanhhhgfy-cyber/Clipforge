@@ -74,7 +74,11 @@ function extractId(raw) {
 
 function baseArgs() {
   const a = ['--no-playlist', '--no-warnings', '--js-runtimes', 'node',
-             '--remote-components', 'ejs:github', '--socket-timeout', '30'];
+             '--remote-components', 'ejs:github', '--socket-timeout', '30',
+             // WebPO clients + always mint a PO token via the local bgutil
+             // provider; without fetch_pot=always the player request goes
+             // out tokenless and YouTube bot-checks datacenter IPs.
+             '--extractor-args', 'youtube:player_client=web_safari,mweb,tv;fetch_pot=always'];
   if (cookieFile) a.push('--cookies', cookieFile);
   return a;
 }
