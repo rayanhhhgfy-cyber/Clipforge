@@ -72,21 +72,34 @@ function extractId(raw) {
   return id && /^[A-Za-z0-9_-]{6,20}$/.test(id) ? id : null;
 }
 
-function baseArgs() {
+// YouTube bot-checks datacenter IPs intermittently per player client, so
+// retry across client sets. WebPO clients mint PO tokens via the local
+// bgutil provider (fetch_pot=always; without it the player request goes
+// out tokenless). Other clients are fallbacks that sometimes pass.
+const CLIENT_SETS = [
+  'web_safari,mweb,tv',
+  'mweb',
+  'android_vr',
+  'tv',
+  'ios',
+  'visionos,web_safari',
+  'web_embedded',
+  'default',
+];
+function baseArgs(clients) {
   const a = ['--no-playlist', '--no-warnings', '--js-runtimes', 'node',
              '--remote-components', 'ejs:github', '--socket-timeout', '30',
-             // WebPO clients + always mint a PO token via the local bgutil
-             // provider; without fetch_pot=always the player request goes
-             // out tokenless and YouTube bot-checks datacenter IPs.
-             '--extractor-args', 'youtube:player_client=web_safari,mweb,tv;fetch_pot=always'];
+             '--sleep-requests', '1',
+             '--extractor-args', `youtube:player_client=${clients};fetch_pot=always`];
   if (cookieFile) a.push('--cookies', cookieFile);
   return a;
 }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function runInfo(id) {
+function runInfoOnce(id, clients) {
   return new Promise((resolve, reject) => {
     const url = `https://www.youtube.com/watch?v=${id}`;
-    execFile(YTDLP, [...baseArgs(), '--dump-single-json', '--skip-download', url],
+    execFile(YTDLP, [...baseArgs(clients), '--dump-single-json', '--skip-download', url],
       { timeout: 120_000, maxBuffer: 32 * 1024 * 1024 }, (err, stdout, stderr) => {
         if (err) return reject(new Error(cleanErr(stderr || err.message)));
         try {
@@ -95,6 +108,14 @@ function runInfo(id) {
         } catch { reject(new Error('Could not read video info')); }
       });
   });
+}
+async function runInfo(id) {
+  let lastErr;
+  for (const clients of CLIENT_SETS) {
+    try { return await runInfoOnce(id, clients); }
+    catch (e) { lastErr = e; await sleep(1500); }
+  }
+  throw lastErr || new Error('Could not read video info');
 }
 function cleanErr(s) {
   s = String(s || '').replace(/\s+/g, ' ').trim();
@@ -118,52 +139,62 @@ async function handleDownload(req, res, rawUrl) {
   if (info.duration > MAX_DURATION) return json(res, 413, { error: 'Video is over 2 hours.' });
 
   const height = info.duration > 1200 ? 480 : 720;
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipforge-'));
-  const outTpl = path.join(dir, 'video.%(ext)s');
   const url = `https://www.youtube.com/watch?v=${id}`;
-  const args = [...baseArgs(),
-    '--max-filesize', '500M',
-    '--concurrent-fragments', '4',
-    '--retries', '3', '--fragment-retries', '3',
-    // Force H.264 (avc1): AV1/VP9-in-MP4 cannot be decoded by ffmpeg.wasm/Safari.
-    '-f', `bv*[height<=${height}][vcodec^=avc1]+ba[ext=m4a]/b[height<=${height}][vcodec^=avc1]/bv*[height<=${height}][ext=mp4][vcodec!*=av01]+ba[ext=m4a]`,
-    '--merge-output-format', 'mp4',
-    '-o', outTpl, url];
-
   active++;
-  const cleanup = () => { active--; fs.rm(dir, { recursive: true, force: true }, () => {}); };
-  const child = spawn(YTDLP, args, { stdio: ['ignore', 'pipe', 'pipe'] });
-  let stderr = '';
-  child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
-  child.stdout.on('data', () => {});
-  const killer = setTimeout(() => child.kill('SIGKILL'), 12 * 60_000);
-  req.on('close', () => { if (!res.writableEnded) child.kill('SIGKILL'); });
-
-  child.on('error', (e) => { clearTimeout(killer); cleanup(); if (!res.headersSent) json(res, 500, { error: e.message }); });
-  child.on('close', (code) => {
-    clearTimeout(killer);
-    const file = fs.readdirSync(dir).map((f) => path.join(dir, f))
-      .find((f) => fs.statSync(f).isFile() && fs.statSync(f).size > 10000);
-    if (code !== 0 || !file) {
-      cleanup();
-      if (!res.headersSent) json(res, 502, { error: cleanErr(stderr) });
-      return;
+  let dir = null;
+  const cleanup = () => { active--; if (dir) fs.rm(dir, { recursive: true, force: true }, () => {}); };
+  try {
+    let lastErr = 'Download failed';
+    for (const clients of CLIENT_SETS) {
+      dir = fs.mkdtempSync(path.join(os.tmpdir(), 'clipforge-'));
+      const outTpl = path.join(dir, 'video.%(ext)s');
+      const args = [...baseArgs(clients),
+        '--max-filesize', '500M',
+        '--concurrent-fragments', '4',
+        '--retries', '3', '--fragment-retries', '3',
+        // Force H.264 (avc1): AV1/VP9-in-MP4 cannot be decoded by ffmpeg.wasm/Safari.
+        '-f', `bv*[height<=${height}][vcodec^=avc1]+ba[ext=m4a]/b[height<=${height}][vcodec^=avc1]/bv*[height<=${height}][ext=mp4][vcodec!*=av01]+ba[ext=m4a]/b[height<=${height}][ext=mp4]`,
+        '--merge-output-format', 'mp4',
+        '-o', outTpl, url];
+      const result = await new Promise((resolve) => {
+        const child = spawn(YTDLP, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+        let stderr = '';
+        child.stderr.on('data', (d) => { stderr = (stderr + d).slice(-4000); });
+        child.stdout.on('data', () => {});
+        const killer = setTimeout(() => child.kill('SIGKILL'), 12 * 60_000);
+        req.on('close', () => { if (!res.writableEnded) child.kill('SIGKILL'); });
+        child.on('error', (e) => { clearTimeout(killer); resolve({ code: -1, stderr: e.message }); });
+        child.on('close', (code) => { clearTimeout(killer); resolve({ code, stderr }); });
+      });
+      const file = fs.readdirSync(dir).map((f) => path.join(dir, f))
+        .find((f) => fs.statSync(f).isFile() && fs.statSync(f).size > 10000);
+      if (result.code === 0 && file) {
+        const size = fs.statSync(file).size;
+        if (size > MAX_BYTES) { cleanup(); return json(res, 413, { error: 'Video file is over 500 MB.' }); }
+        res.writeHead(200, {
+          'Content-Type': 'video/mp4',
+          'Content-Length': size,
+          'X-Video-Title': encodeURIComponent(info.title),
+          'X-Video-Duration': String(info.duration),
+          'X-Video-Id': id,
+          'Cache-Control': 'no-store',
+        });
+        const stream = fs.createReadStream(file);
+        stream.pipe(res);
+        stream.on('close', cleanup);
+        res.on('close', () => stream.destroy());
+        return;
+      }
+      lastErr = cleanErr(result.stderr);
+      fs.rmSync(dir, { recursive: true, force: true }); dir = null;
+      await sleep(1500);
     }
-    const size = fs.statSync(file).size;
-    if (size > MAX_BYTES) { cleanup(); return json(res, 413, { error: 'Video file is over 500 MB.' }); }
-    res.writeHead(200, {
-      'Content-Type': 'video/mp4',
-      'Content-Length': size,
-      'X-Video-Title': encodeURIComponent(info.title),
-      'X-Video-Duration': String(info.duration),
-      'X-Video-Id': id,
-      'Cache-Control': 'no-store',
-    });
-    const stream = fs.createReadStream(file);
-    stream.pipe(res);
-    stream.on('close', cleanup);
-    res.on('close', () => stream.destroy());
-  });
+    cleanup();
+    if (!res.headersSent) json(res, 502, { error: lastErr });
+  } catch (e) {
+    cleanup();
+    if (!res.headersSent) json(res, 500, { error: String(e.message || e).slice(0, 300) });
+  }
 }
 
 const server = http.createServer(async (req, res) => {
